@@ -54,11 +54,12 @@ async function askLLM({ system, user, temperature }) {
       res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${API_KEY}` },
-        body: JSON.stringify({ model: MODEL, messages, temperature }),
-        signal: AbortSignal.timeout(30000) // give up after 30 seconds
+        // reasoning_effort "low" = less thinking before answering, so replies come much faster
+        body: JSON.stringify({ model: MODEL, messages, temperature, reasoning_effort: "low" }),
+        signal: AbortSignal.timeout(60000) // give up after 60 seconds
       });
     } catch (err) {
-      if (err.name === "TimeoutError") throw new Error("The model took more than 30 seconds to answer");
+      if (err.name === "TimeoutError") throw new Error("The model took more than 60 seconds to answer. Run the script again.");
       throw new Error(`Network error: ${err.message}`);
     }
 
